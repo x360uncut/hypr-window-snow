@@ -1,0 +1,11 @@
+[repository]
+name = "hypr-window-snow"
+authors = ["x360uncut"]
+
+[snow-physics]
+description = "Interactive, destructible snowdrifts resting on top of Hyprland windows"
+authors = ["x360uncut"]
+output = "snow.so"
+build = [
+  "make",
+]

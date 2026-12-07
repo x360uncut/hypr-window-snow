@@ -1,0 +1,17 @@
+pkgbase = hypr-window-snow-git
+	pkgdesc = Interactive, destructible snowdrifts resting on top of Hyprland windows
+	pkgver = r1.0
+	pkgrel = 1
+	url = https://github.com/x360uncut/hypr-window-snow
+	arch = x86_64
+	license = MIT
+	makedepends = git
+	makedepends = gcc
+	makedepends = pkgconf
+	makedepends = pixman
+	makedepends = libdrm
+	depends = hyprland
+	source = git+https://github.com/x360uncut/hypr-window-snow.git
+	sha256sums = SKIP
+
+pkgname = hypr-window-snow-git

@@ -19,7 +19,14 @@ Interactive, destructible snowdrifts resting on top of your Hyprland windows.
 - Hyprland development headers (`hyprland` package with headers on Arch Linux)
 - `g++` with C++23 support, `pkg-config`, `pixman`, `libdrm`
 
-## Build & Install
+## Install via hyprpm
+
+```bash
+hyprpm add https://github.com/x360uncut/hypr-window-snow
+hyprpm enable snow-physics
+```
+
+## Build & Install Manually
 
 ```bash
 git clone https://github.com/x360uncut/hypr-window-snow

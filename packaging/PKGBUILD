@@ -1,0 +1,28 @@
+# Maintainer: x360uncut <x360uncut@users.noreply.github.com>
+pkgname=hypr-window-snow-git
+pkgver=r1.0
+pkgrel=1
+pkgdesc="Interactive, destructible snowdrifts resting on top of Hyprland windows"
+arch=('x86_64')
+url="https://github.com/x360uncut/hypr-window-snow"
+license=('MIT')
+depends=('hyprland')
+makedepends=('git' 'gcc' 'pkgconf' 'pixman' 'libdrm')
+source=("git+${url}.git")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd "$srcdir/hypr-window-snow"
+    printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+    cd "$srcdir/hypr-window-snow"
+    make
+}
+
+package() {
+    cd "$srcdir/hypr-window-snow"
+    install -Dm755 snow.so "$pkgdir/usr/lib/hypr-window-snow/snow.so"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
