@@ -315,34 +315,48 @@ struct SWinCap {
             }
         }
 
-        // Fine organic micro-roughness
+        // Gentle organic undulation (no jagged high-freq spikes)
         float p1 = u01(rng) * 6.28f;
-        float p2 = u01(rng) * 6.28f;
         for (int i = 0; i < CAP_COLS; ++i) {
             float u  = static_cast<float>(i) / static_cast<float>(CAP_COLS - 1);
             float px = u * width;
-            float rough = 0.05f * std::sin(px * 0.14f + p1) + 0.03f * std::sin(px * 0.31f + p2);
-            baseH[i] = std::clamp(baseH[i] + rough, 0.0f, 0.98f);
-            curH[i]  = baseH[i];
+            float wave = 0.03f * std::sin(px * 0.05f + p1);
+            baseH[i] = std::clamp(baseH[i] + wave, 0.02f, 0.96f);
         }
+        smoothProfile(baseH, 6);
+        curH = baseH;
         dirty = true;
+    }
+
+    static void smoothProfile(std::vector<float>& arr, int passes) {
+        if (arr.size() < 3)
+            return;
+        std::vector<float> tmp(arr.size());
+        for (int p = 0; p < passes; ++p) {
+            tmp[0] = arr[0];
+            tmp[arr.size() - 1] = arr[arr.size() - 1];
+            for (size_t i = 1; i + 1 < arr.size(); ++i)
+                tmp[i] = 0.25f * arr[i - 1] + 0.5f * arr[i] + 0.25f * arr[i + 1];
+            arr.swap(tmp);
+        }
     }
 
     void randomizeRegion(float uCenter, float uRadius) {
         static std::mt19937 rng(std::random_device{}());
         std::uniform_real_distribution<float> u01(0.0f, 1.0f);
 
-        float newAmp = (u01(rng) < 0.20f) ? (0.04f + u01(rng) * 0.14f) : (0.25f + u01(rng) * 0.72f);
-        float sigma  = std::max(0.012f, uRadius * (0.75f + u01(rng) * 0.85f));
-        int   i0     = std::max(0, static_cast<int>((uCenter - sigma * 2.2f) * (CAP_COLS - 1)));
-        int   i1     = std::min(CAP_COLS - 1, static_cast<int>((uCenter + sigma * 2.2f) * (CAP_COLS - 1)));
+        float newAmp = (u01(rng) < 0.20f) ? (0.04f + u01(rng) * 0.14f) : (0.25f + u01(rng) * 0.70f);
+        float sigma  = std::max(0.022f, uRadius * (0.95f + u01(rng) * 0.90f));
+        int   i0     = std::max(0, static_cast<int>((uCenter - sigma * 2.5f) * (CAP_COLS - 1)));
+        int   i1     = std::min(CAP_COLS - 1, static_cast<int>((uCenter + sigma * 2.5f) * (CAP_COLS - 1)));
 
         for (int k = i0; k <= i1; ++k) {
             float u = static_cast<float>(k) / static_cast<float>(CAP_COLS - 1);
             float d = (u - uCenter) / sigma;
             float w = std::exp(-0.5f * d * d);
-            baseH[k] = std::clamp(baseH[k] * (1.0f - w) + newAmp * w, 0.02f, 0.98f);
+            baseH[k] = std::clamp(baseH[k] * (1.0f - w) + newAmp * w, 0.02f, 0.96f);
         }
+        smoothProfile(baseH, 4);
     }
 
     void uploadTex() {
@@ -609,8 +623,10 @@ static void updateAndRenderSnow(PHLMONITOR mon) {
                         }
                     }
                 }
-                if (brushed)
+                if (brushed) {
+                    SWinCap::smoothProfile(cap.curH, 2);
                     cap.randomizeRegion(std::clamp(uCenter, 0.0f, 1.0f), uRadius);
+                }
             }
         }
 
